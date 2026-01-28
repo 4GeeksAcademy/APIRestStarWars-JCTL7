@@ -75,6 +75,22 @@ def get_single_planet(planet_id):
 
     return jsonify(planet.serialize()), 200
 
+#VEHICLES
+
+@app.route('/vehicles', methods=['GET'])
+def get_vehicles():
+    vehicles = Vehicle.query.all()
+    return jsonify([v.serialize() for v in vehicles]), 200
+
+@app.route('/vehicles/<int:vehicle_id>', methods=['GET'])
+def get_single_vehicle(vehicle_id):
+    vehicle = Vehicle.query.get(vehicle_id)
+
+    if not vehicle:
+        return jsonify({"msg": "Vehicle not found"}), 404
+
+    return jsonify(vehicle.serialize()), 200
+
 
 # USERS
 
@@ -138,6 +154,21 @@ def add_favorite_planet(planet_id):
     return jsonify({"msg": "Favorite added"}), 201
 
 
+@app.route('/favorite/vehicle/<int:vehicle_id>', methods=['POST'])
+def add_favorite_vehicle(vehicle_id):
+    user_id = 1
+
+    exists = Favorite.query.filter_by(user_id=user_id, vehicle_id=vehicle_id).first()
+    if exists:
+        return jsonify({"msg": "Already in favorites"}), 400
+
+    favorite = Favorite(user_id=user_id, vehicle_id=vehicle_id)
+    db.session.add(favorite)
+    db.session.commit()
+
+    return jsonify({"msg": "Favorite added"}), 201
+
+
 @app.route('/favorite/people/<int:people_id>', methods=['DELETE'])
 def delete_favorite_people(people_id):
     user_id = 1
@@ -157,6 +188,19 @@ def delete_favorite_planet(planet_id):
     user_id = 1
 
     favorite = Favorite.query.filter_by(user_id=user_id, planet_id=planet_id).first()
+    if not favorite:
+        return jsonify({"msg": "Favorite not found"}), 404
+
+    db.session.delete(favorite)
+    db.session.commit()
+
+    return jsonify({"msg": "Favorite deleted"}), 200
+
+@app.route('/favorite/vehicle/<int:vehicle_id>', methods=['DELETE'])
+def delete_favorite_vehicle(vehicle_id):
+    user_id = 1
+
+    favorite = Favorite.query.filter_by(user_id=user_id, vehicle_id=vehicle_id).first()
     if not favorite:
         return jsonify({"msg": "Favorite not found"}), 404
 
